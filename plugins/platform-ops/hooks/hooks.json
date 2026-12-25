@@ -1,0 +1,29 @@
+{
+  "description": "Cluster guard. Reads and dry-runs pass. A kubectl or helm mutation is denied until the same command has succeeded as a dry-run in this session, and then still needs a human yes. Commands with no dry-run (exec, edit, rollout restart) always ask. Opt out for one session with AEK_K8S_GUARD=off.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-k8s.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/record-dry-run.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

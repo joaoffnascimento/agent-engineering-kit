@@ -1,0 +1,33 @@
+{
+  "name": "agent-engineering-kit",
+  "description": "Skills, a subagent and guardrails for Claude Code, with a context budget, deterministic hooks and evals.",
+  "owner": {
+    "name": "João Felipe Fonseca Nascimento"
+  },
+  "plugins": [
+    {
+      "name": "engineering-flow",
+      "displayName": "Engineering Flow",
+      "source": "./plugins/engineering-flow",
+      "description": "Commit, pull request, code review, project-rule extraction and refinement, with hooks that block commits on protected branches and secrets in a diff.",
+      "category": "development",
+      "tags": ["code-review", "git", "pull-request", "refinement", "guardrails"]
+    },
+    {
+      "name": "platform-ops",
+      "displayName": "Platform Ops",
+      "source": "./plugins/platform-ops",
+      "description": "Kubernetes changes and troubleshooting, MongoDB review and metrics pipelines, with a hook that denies cluster mutations until the same command has passed a dry-run.",
+      "category": "devops",
+      "tags": ["kubernetes", "helm", "mongodb", "observability", "guardrails"]
+    },
+    {
+      "name": "skill-lab",
+      "displayName": "Skill Lab",
+      "source": "./plugins/skill-lab",
+      "description": "Audit a skill against a context budget and structural rules with a deterministic linter, then judge what a script cannot.",
+      "category": "development",
+      "tags": ["skills", "lint", "context-engineering"]
+    }
+  ]
+}

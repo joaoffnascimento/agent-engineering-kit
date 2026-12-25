@@ -1,0 +1,27 @@
+{
+  "charsPerToken": 3.5,
+  "budgets": {
+    "alwaysOnRuleChars": 3500,
+    "scopedRuleChars": 5000,
+    "skillEntryChars": 4500,
+    "referenceChars": 6500,
+    "agentChars": 5000,
+    "descriptionChars": 1024
+  },
+  "alwaysOnRules": ["rules/core.md"],
+  "requireEvals": true,
+  "exhibits": {
+    "before": "docs/evolution/exhibits/2025-10-always-on-CLAUDE.md"
+  },
+  "scrub": {
+    "allowEmailDomains": [
+      "example.com",
+      "example.org",
+      "example.net",
+      "example.invalid",
+      "test.com",
+      "users.noreply.github.com"
+    ],
+    "skipPaths": ["package-lock.json"]
+  }
+}

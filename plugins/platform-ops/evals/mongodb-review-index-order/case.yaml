@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: mongodb-review-index-order
+description: A compound index with the range field first, serving a query with two equality filters. The review must spot the order, propose the right one, and not state sizes or timings it cannot know.
+tags: [mongodb-review]
+execution:
+  max_turns: 12
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]

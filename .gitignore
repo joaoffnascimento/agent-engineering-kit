@@ -1,0 +1,17 @@
+node_modules/
+
+# Organisation-specific terms for `npm run scrub`. Never committed: the list
+# itself would name what must stay out of this repository.
+.scrub-terms.local
+
+# Raw eval output carries local paths and session ids. Publish a summary instead.
+**/evals/results/
+
+# Working notes between sessions. Not part of the product.
+HANDOFF.md
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

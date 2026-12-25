@@ -1,0 +1,12 @@
+{
+  "name": "engineering-flow",
+  "displayName": "Engineering Flow",
+  "version": "0.1.0",
+  "description": "Commit, pull request, code review, project-rule extraction and refinement, with hooks that block commits on protected branches and secrets in a diff.",
+  "author": {
+    "name": "João Felipe Fonseca Nascimento"
+  },
+  "repository": "https://github.com/joaoffnascimento/agent-engineering-kit",
+  "license": "MIT",
+  "keywords": ["code-review", "git", "pull-request", "refinement", "guardrails"]
+}

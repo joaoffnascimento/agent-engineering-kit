@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: refine-oversized-demand
+description: A demand that bundles four deliverables. The refinement must cut it into user-visible slices, keep every estimate inside the scale, and keep open questions apart from risks.
+tags: [refine]
+execution:
+  max_turns: 14
+  timeout_seconds: 360
+  allowed_tools: [Read, Glob, Grep, Skill]

@@ -1,0 +1,22 @@
+{
+  "name": "agent-engineering-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skills, a subagent and guardrails for Claude Code, with a context budget, deterministic hooks and evals.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "node plugins/skill-lab/skills/skill-audit/scripts/lint-skills.mjs .",
+    "test": "node --test",
+    "inventory": "node scripts/inventory.mjs --write",
+    "inventory:check": "node scripts/inventory.mjs --check",
+    "scrub": "node scripts/scrub-check.mjs",
+    "check": "npm run lint && npm test && npm run inventory:check && npm run scrub",
+    "validate": "claude plugin validate . --strict && for p in plugins/*/; do claude plugin validate \"$p\" --strict || exit 1; done",
+    "evals": "status=0; for p in plugins/*/; do if [ -d \"${p}evals\" ]; then claude plugin eval \"$p\" --no-publish || status=1; fi; done; exit $status",
+    "evals:summary": "node scripts/evals-summary.mjs --write"
+  }
+}

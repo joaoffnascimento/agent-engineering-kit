@@ -1,0 +1,12 @@
+{
+  "name": "skill-lab",
+  "displayName": "Skill Lab",
+  "version": "0.1.0",
+  "description": "Audit a skill against a context budget and structural rules with a deterministic linter, then judge what a script cannot.",
+  "author": {
+    "name": "João Felipe Fonseca Nascimento"
+  },
+  "repository": "https://github.com/joaoffnascimento/agent-engineering-kit",
+  "license": "MIT",
+  "keywords": ["skills", "lint", "context-engineering"]
+}

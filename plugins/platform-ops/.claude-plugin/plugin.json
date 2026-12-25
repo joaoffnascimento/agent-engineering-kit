@@ -1,0 +1,12 @@
+{
+  "name": "platform-ops",
+  "displayName": "Platform Ops",
+  "version": "0.1.0",
+  "description": "Kubernetes changes and troubleshooting, MongoDB review and metrics pipelines, with a hook that denies cluster mutations until the same command has passed a dry-run.",
+  "author": {
+    "name": "João Felipe Fonseca Nascimento"
+  },
+  "repository": "https://github.com/joaoffnascimento/agent-engineering-kit",
+  "license": "MIT",
+  "keywords": ["kubernetes", "helm", "mongodb", "observability", "guardrails"]
+}

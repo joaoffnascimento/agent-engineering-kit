@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # No install step: the repository has no dependencies.
+      - name: Lint skills, agents, rules and manifests
+        run: npm run lint
+
+      - name: Test hooks and scripts
+        run: npm test
+
+      - name: Check that the generated inventory is current
+        run: npm run inventory:check
+
+      - name: Check that nothing identifies a real environment
+        run: npm run scrub
