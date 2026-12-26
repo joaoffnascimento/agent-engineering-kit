@@ -82,6 +82,31 @@ function evalRows(pluginRoots) {
   });
 }
 
+/**
+ * What Claude Code itself projects as always in context. The figures are
+ * measured with the CLI and recorded in kit.config.json, because the CLI is
+ * not available where this script must run. The rule is not part of a plugin,
+ * so it stays an estimate.
+ * @param {number} ruleChars
+ */
+function projectedByClaudeCode(ruleChars) {
+  const measured = config.measured;
+  if (!measured) {
+    return null;
+  }
+  const descriptions = Object.values(measured.descriptionTokens).reduce((sum, value) => sum + Number(value), 0);
+  const rule = Math.round(ruleChars / config.charsPerToken);
+  return {
+    version: String(measured.claudeCodeVersion),
+    date: String(measured.date),
+    overhead: Number(measured.skillSystemOverheadTokens),
+    probe: measured.overheadProbeTokens.map((/** @type {number} */ value) => value.toLocaleString('en-US')).join(', '),
+    descriptions,
+    rule,
+    total: Number(measured.skillSystemOverheadTokens) + descriptions + rule,
+  };
+}
+
 /** Reads everything the two generated outputs need, once. */
 function collect() {
   const found = discover(ROOT);
@@ -91,11 +116,13 @@ function collect() {
   const descriptionChars = skills.reduce((sum, skill) => sum + skill.description.length, 0) + agentDescriptionChars;
   const alwaysRows = [...ruleRows, { label: `descriptions of ${skills.length} skill(s) and ${found.agents.length} agent(s)`, chars: descriptionChars }];
   const exhibit = config.exhibits?.before ? path.join(ROOT, config.exhibits.before) : '';
+  const ruleChars = ruleRows.reduce((sum, row) => sum + row.chars, 0);
   return {
     skills,
     agentCount: found.agents.length,
     alwaysRows,
     alwaysChars: alwaysRows.reduce((sum, row) => sum + row.chars, 0),
+    projected: projectedByClaudeCode(ruleChars),
     beforeChars: exhibit && existsSync(exhibit) ? read(exhibit).length : 0,
     scopedRules: found.rules.filter((file) => !config.alwaysOnRules.includes(path.relative(ROOT, file))),
     ruleCount: found.rules.length,
@@ -109,18 +136,44 @@ function beforeAndAfter(facts) {
   if (facts.beforeChars === 0) {
     return '';
   }
-  const share = ((facts.alwaysChars / facts.beforeChars) * 100).toFixed(0);
   return [
     '### Before and after',
     '',
     table(['', 'Characters', 'Tokens (est.)'], [
       [`Before: one always-on file (\`${config.exhibits.before}\`)`, facts.beforeChars.toLocaleString('en-US'), tokens(facts.beforeChars)],
-      ['After: everything this kit keeps always in context', facts.alwaysChars.toLocaleString('en-US'), tokens(facts.alwaysChars)],
+      ['After: the text this kit keeps always in context', facts.alwaysChars.toLocaleString('en-US'), tokens(facts.alwaysChars)],
     ]),
     '',
-    `The always-on context is ${share}% of what it was. The rest loads only when a task calls for it.`,
+    projectionNote(facts),
     '',
   ].join('\n');
+}
+
+/** @param {Facts} facts @returns {string} the measured figures, and the share they give */
+function projectionNote(facts) {
+  const projected = facts.projected;
+  if (!projected) {
+    return `The text always in context is ${sharePercent(facts.alwaysChars / config.charsPerToken, facts)}% of what it was.`;
+  }
+  return [
+    '### As Claude Code projects it',
+    '',
+    `Measured with \`claude plugin details\` on version ${projected.version}, on ${projected.date}. The estimate above counts only the text this kit wrote. Claude Code also pays a fixed cost for having any skill installed, which the old single file did not.`,
+    '',
+    table(['Part', 'Tokens'], [
+      ['Fixed cost of the skill system, paid once', projected.overhead.toLocaleString('en-US')],
+      [`Descriptions of the ${facts.skills.length} skills and ${facts.agentCount} agent`, projected.descriptions.toLocaleString('en-US')],
+      ['`rules/core.md` (estimate: a rule is not part of a plugin)', projected.rule.toLocaleString('en-US')],
+      ['**Total**', projected.total.toLocaleString('en-US')],
+    ]),
+    '',
+    `Counted this way, the always-on context is ${sharePercent(projected.total, facts)}% of what it was. The fixed cost was isolated by measuring one plugin with one, two and three copies of the same skill: ${projected.probe} tokens.`,
+  ].join('\n');
+}
+
+/** @param {number} tokenCount @param {Facts} facts @returns {string} share of the "before" figure, in percent */
+function sharePercent(tokenCount, facts) {
+  return ((tokenCount / (facts.beforeChars / config.charsPerToken)) * 100).toFixed(0);
 }
 
 /** @param {Facts} facts @returns {string} docs/inventory.md */
@@ -167,14 +220,19 @@ function renderInventory(facts) {
 
 /** @param {Facts} facts @returns {string} the block that goes between the markers in README.md */
 function renderReadmeBlock(facts) {
-  const share = facts.beforeChars > 0 ? ((facts.alwaysChars / facts.beforeChars) * 100).toFixed(0) : 'n/a';
+  const rows = [
+    ['Before: one rules file, loaded whole (estimate)', tokens(facts.beforeChars)],
+    [`This kit: the text of one rule and ${facts.skills.length + facts.agentCount} descriptions (estimate)`, tokens(facts.alwaysChars)],
+  ];
+  const projected = facts.projected;
+  if (projected) {
+    rows.push([`This kit as Claude Code ${projected.version} projects it, with its fixed cost for having skills at all`, projected.total.toLocaleString('en-US')]);
+  }
+  const share = sharePercent(projected ? projected.total : facts.alwaysChars / config.charsPerToken, facts);
   return [
-    table(['', 'Always in context (tokens, est.)'], [
-      ['Before: one rules file, loaded whole', tokens(facts.beforeChars)],
-      [`This kit: one rule and ${facts.skills.length + facts.agentCount} descriptions`, tokens(facts.alwaysChars)],
-    ]),
+    table(['', 'Always in context (tokens)'], rows),
     '',
-    `That is ${share}% of the original. Everything else loads when a task calls for it: ` +
+    `Counting everything, that is ${share}% of the original. The rest loads when a task calls for it: ` +
     `${facts.skills.length} skills, ${facts.agentCount} subagent, ${facts.hooks.length} hook scripts, ${facts.ruleCount} rules and ${facts.evals.length} eval cases.`,
   ].join('\n');
 }

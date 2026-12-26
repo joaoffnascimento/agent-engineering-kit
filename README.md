@@ -17,15 +17,16 @@ Most AI setups are a folder of prompts that grew. This one started that way too:
 | **Untested claims.** Nobody can tell whether a prompt helps, or notices when an edit makes it worse. | Every skill has an eval case, run with the plugin and without it. | The linter fails a skill with no eval |
 
 <!-- inventory:start -->
-|  | Always in context (tokens, est.) |
+|  | Always in context (tokens) |
 | --- | --- |
-| Before: one rules file, loaded whole | 9,429 |
-| This kit: one rule and 11 descriptions | 1,589 |
+| Before: one rules file, loaded whole (estimate) | 9,429 |
+| This kit: the text of one rule and 11 descriptions (estimate) | 1,589 |
+| This kit as Claude Code 2.1.358 projects it, with its fixed cost for having skills at all | 3,254 |
 
-That is 17% of the original. Everything else loads when a task calls for it: 10 skills, 1 subagent, 4 hook scripts, 3 rules and 12 eval cases.
+Counting everything, that is 35% of the original. The rest loads when a task calls for it: 10 skills, 1 subagent, 4 hook scripts, 3 rules and 12 eval cases.
 <!-- inventory:end -->
 
-Those numbers are generated from the files by `npm run inventory`, and CI fails when they are stale. The full table is in [the inventory](docs/inventory.md).
+The estimates are generated from the files by `npm run inventory`, and CI fails when they are stale. The projection is measured with `claude plugin details` and recorded in `kit.config.json` with its date. The full table, and how the fixed cost was isolated, are in [the inventory](docs/inventory.md).
 
 ## Quickstart
 
@@ -114,7 +115,7 @@ The last row is the honest one. In the first runs, the two cases tried passed wi
 ## Limits
 
 - The guards stop accidents. They read a command line, they are not a sandbox, and each can be switched off for a session. Enforce what must hold in the repository host and in the cluster. [Security](SECURITY.md).
-- Token figures are estimates: characters divided by 3.5.
+- Token figures marked as estimates are characters divided by 3.5. The projection was measured on one version of Claude Code and will drift.
 - Written for Claude Code. The skills follow the open skill format, but the hooks and the eval runner are specific to it.
 
 ## More

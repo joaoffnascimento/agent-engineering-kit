@@ -17,9 +17,20 @@ Token figures are estimates: characters divided by 3.5.
 |  | Characters | Tokens (est.) |
 | --- | --- | --- |
 | Before: one always-on file (`docs/evolution/exhibits/2025-10-always-on-CLAUDE.md`) | 33,001 | 9,429 |
-| After: everything this kit keeps always in context | 5,562 | 1,589 |
+| After: the text this kit keeps always in context | 5,562 | 1,589 |
 
-The always-on context is 17% of what it was. The rest loads only when a task calls for it.
+### As Claude Code projects it
+
+Measured with `claude plugin details` on version 2.1.358, on 2026-12-26. The estimate above counts only the text this kit wrote. Claude Code also pays a fixed cost for having any skill installed, which the old single file did not.
+
+| Part | Tokens |
+| --- | --- |
+| Fixed cost of the skill system, paid once | 1,430 |
+| Descriptions of the 10 skills and 1 agent | 1,222 |
+| `rules/core.md` (estimate: a rule is not part of a plugin) | 602 |
+| **Total** | 3,254 |
+
+Counted this way, the always-on context is 35% of what it was. The fixed cost was isolated by measuring one plugin with one, two and three copies of the same skill: 1,547, 1,664, 1,781 tokens.
 
 ## Skills
 

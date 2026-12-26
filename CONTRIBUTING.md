@@ -42,5 +42,6 @@ What each lint code means: [lint rules](plugins/skill-lab/skills/skill-audit/ref
 ## Releasing
 
 1. Run the full eval suite and `npm run evals:summary`.
-2. Update `CHANGELOG.md` and the `version` in each `plugin.json` that changed.
-3. Tag the release.
+2. Measure each plugin again with `claude --plugin-dir plugins/<plugin> plugin details <plugin>`, update `measured` in `kit.config.json`, and run `npm run inventory`.
+3. Update `CHANGELOG.md` and the `version` in each `plugin.json` that changed.
+4. Tag the release.

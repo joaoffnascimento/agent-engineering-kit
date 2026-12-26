@@ -13,6 +13,18 @@
   "exhibits": {
     "before": "docs/evolution/exhibits/2025-10-always-on-CLAUDE.md"
   },
+  "measured": {
+    "command": "claude --plugin-dir plugins/<plugin> plugin details <plugin>",
+    "claudeCodeVersion": "2.1.358",
+    "date": "2026-12-26",
+    "skillSystemOverheadTokens": 1430,
+    "overheadProbeTokens": [1547, 1664, 1781],
+    "descriptionTokens": {
+      "engineering-flow": 488,
+      "platform-ops": 617,
+      "skill-lab": 117
+    }
+  },
   "scrub": {
     "allowEmailDomains": [
       "example.com",
