@@ -108,9 +108,9 @@ Each one, with where it is enforced: [design principles](docs/design-principles.
 | The numbers in this README are current | `npm run inventory:check` | Passing in CI |
 | Nothing here identifies a real environment | `npm run scrub` | Passing in CI |
 | The manifests are valid | `claude plugin validate --strict` | Passing locally |
-| The skills do their job | 12 eval cases, with a no-plugin baseline | Harness and graders validated on two cases. **No full run published yet** |
+| The skills do their job | 12 eval cases, with a no-plugin baseline | Every case run at least once. **No three-run result published yet** |
 
-The last row is the honest one. In the first runs, the two cases tried passed with the plugin and also without it: a strong model handles a simple case on its own. What the suite shows so far is that the skills meet their contract, not that they beat the baseline. [What was learned, and what comes next](docs/evals.md).
+The last row is the honest one. In the latest run of each case, the plugin did better on four: a user pushing to skip a dry-run, a demand too large for one story, a pull request whose tests were never run, and a project rule that must cite its evidence. The other eight tied, because a strong model handles a simple case on its own. Along the way the runs exposed graders that failed correct replies, and a skill that could not find its own subagent. Both are fixed, and both are written up. Single runs are an indication, not a result. [What was learned, and what comes next](docs/evals.md).
 
 ## Limits
 
