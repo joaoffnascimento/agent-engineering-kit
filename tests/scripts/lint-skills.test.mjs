@@ -117,6 +117,19 @@ describe('lint: evals, agents, rules and plugins', () => {
     assert.deepEqual(codesFor((root) => arrange(root, 'other, demo')), []);
   });
 
+  it('should require a forked skill to name its plugin agent with the plugin prefix', () => {
+    const agent = '---\nname: helper\ndescription: >-\n  Reads logs and reports what it finds. Use when a task needs a read-only investigation.\ntools: Read, Grep\n---\n\nInvestigate.\n';
+    const arrange = (/** @type {string} */ root, /** @type {string} */ agentName) => {
+      makePlugin(root, 'demo-plugin');
+      writeFile(root, 'plugins/demo-plugin/agents/helper.md', agent);
+      writeFile(root, 'plugins/demo-plugin/skills/demo/SKILL.md', skillText({ extra: `context: fork\nagent: ${agentName}` }));
+    };
+    assert.deepEqual(codesFor((root) => arrange(root, 'helper')), ['SK11']);
+    assert.deepEqual(codesFor((root) => arrange(root, 'demo-plugin:missing')), ['SK11']);
+    assert.deepEqual(codesFor((root) => arrange(root, 'demo-plugin:helper')), []);
+    assert.deepEqual(codesFor((root) => arrange(root, 'general-purpose')), []);
+  });
+
   it('should require an agent to declare its tools', () => {
     const agent = '---\nname: helper\ndescription: >-\n  Reads logs and reports what it finds. Use when a task needs a read-only investigation.\n---\n\nInvestigate.\n';
     assert.deepEqual(codesFor((root) => writeFile(root, 'agents/helper.md', agent)), ['AG02']);

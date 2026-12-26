@@ -16,6 +16,7 @@ Budgets come from `kit.config.json` at the root of the directory being linted, o
 | SK08 | `metadata.autonomy` is `read`, `propose` or `execute`. With `execute`, `disable-model-invocation: true` is required. | A skill that changes something outside the conversation is started by a person, not by the model. |
 | SK09 | No role-play opener ("You are a ..."). | Instructions with reasons work. A costume does not. |
 | SK10 | When `requireEvals` is on, a case in the plugin's `evals/` is tagged with the skill's name. | A skill with no eval is an untested claim. |
+| SK11 | A skill with `context: fork` that names an agent of its own plugin writes it as `<plugin>:<agent>`, and the agent file exists. | Claude Code does not resolve the bare name. It falls back to a general-purpose agent with a one-line note, and the tool limits of the intended agent are gone. |
 
 ## Agents
 

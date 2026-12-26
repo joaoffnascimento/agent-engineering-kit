@@ -8,7 +8,7 @@ description: >-
   has no endpoints, or the user asks why something in the cluster is failing.
 argument-hint: "[symptom, workload or namespace]"
 context: fork
-agent: k8s-troubleshooter
+agent: platform-ops:k8s-troubleshooter
 allowed-tools: Read, Grep, Glob, Bash(kubectl get *), Bash(kubectl describe *), Bash(kubectl logs *), Bash(kubectl top *), Bash(kubectl events *), Bash(kubectl rollout status *), Bash(kubectl rollout history *), Bash(kubectl config current-context), Bash(kubectl auth can-i *), Bash(helm list *), Bash(helm status *), Bash(helm history *), Bash(helm get *)
 metadata:
   autonomy: read

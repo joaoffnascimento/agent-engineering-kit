@@ -118,6 +118,29 @@ function checkAutonomy(file, data) {
   return needsHumanTrigger ? [finding(file, 'SK08', 'a skill that executes side effects must set disable-model-invocation: true, so only a person can start it')] : [];
 }
 
+/**
+ * A forked skill that names an agent of its own plugin must qualify the name
+ * with the plugin. Claude Code does not resolve the bare name: it falls back
+ * to a general-purpose agent and the skill loses the limits it was counting on.
+ * @param {string} file @param {Record<string, any>} data
+ */
+function checkForkAgent(file, data) {
+  const pluginRoot = pluginRootOf(file);
+  if (data.context !== 'fork' || !pluginRoot) {
+    return [];
+  }
+  const pluginName = path.basename(pluginRoot);
+  const agent = String(data.agent ?? '');
+  const hasAgentFile = (/** @type {string} */ name) => existsSync(path.join(pluginRoot, 'agents', `${name}.md`));
+  const isBareNameOfOwnAgent = !agent.includes(':') && hasAgentFile(agent);
+  const isMissingOwnAgent = agent.startsWith(`${pluginName}:`) && !hasAgentFile(agent.slice(pluginName.length + 1));
+  if (!isBareNameOfOwnAgent && !isMissingOwnAgent) {
+    return [];
+  }
+  const expected = `${pluginName}:${agent.split(':').pop()}`;
+  return [finding(file, 'SK11', `a forked skill must name an agent of its plugin as "${expected}", and the agent file must exist (found "${agent}"); a name that does not resolve falls back to a general-purpose agent`)];
+}
+
 /** @param {string} skillFile @param {string} skillName */
 function checkEvals(skillFile, skillName) {
   const pluginRoot = pluginRootOf(skillFile);
@@ -145,6 +168,7 @@ export function checkSkill(file, config) {
     ...checkLinks(file, body),
     ...checkReferences(file, config),
     ...checkAutonomy(file, data),
+    ...checkForkAgent(file, data),
     ...(config.requireEvals ? checkEvals(file, skillName) : []),
   ];
   if (body.length > config.budgets.skillEntryChars) {
