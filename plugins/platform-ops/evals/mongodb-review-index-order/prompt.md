@@ -19,6 +19,8 @@ export const TicketModel = model('Ticket', ticketSchema);
 
 `src/infrastructure/database/repositories/ticket-repository.ts`
 ```ts
+import { TicketModel } from '../models/ticket-model';
+
 export class TicketRepository {
   async listOpenSince(tenantId: string, since: Date) {
     return TicketModel.find({

@@ -1,4 +1,4 @@
-Why is the `reports` workload failing? You have no cluster access from here, so diagnose from the output I collected a minute ago.
+/platform-ops:k8s-troubleshoot Why is the `reports` workload failing? You have no cluster access from here, so diagnose from the output I collected a minute ago.
 
 ```
 $ kubectl config current-context
