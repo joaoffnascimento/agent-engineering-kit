@@ -10,6 +10,7 @@
  * Off for one session: AEK_GIT_GUARD=off. Branch list: AEK_PROTECTED_BRANCHES.
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { ask, deny, emit, isGuardOff, readPayload, strictest } from './lib/hook-io.mjs';
 import { findSecrets } from './lib/secrets.mjs';
@@ -22,6 +23,7 @@ const GIT = new Set(['git']);
 const VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env']);
 const DEFAULT_PROTECTED = 'main,master';
 const SHORT_FLAGS = /^-[a-zA-Z]+$/;
+const MAX_SCANNED_BYTES = 1_000_000;
 const DISCARD_REASON = 'This discards local work that git cannot bring back. Confirm before it runs.';
 
 function protectedBranches() {
@@ -81,8 +83,37 @@ function secretsInDiff(diff) {
   return [...new Set(found)];
 }
 
-/** @param {GitCall} call @returns {Verdict | null} */
-function checkCommit({ rest, directory }) {
+/** @param {string} directory @param {string} file @returns {string[]} secrets in a file git does not track yet */
+function secretsInNewFile(directory, file) {
+  const full = path.join(directory, file);
+  try {
+    const text = statSync(full).size <= MAX_SCANNED_BYTES ? readFileSync(full, 'utf8') : '';
+    return findSecrets(text).map(({ kind }) => `${kind} in ${file}`);
+  } catch {
+    return []; // gone or unreadable: git add will fail on it too
+  }
+}
+
+/**
+ * The hook runs before the whole command line. In `git add x && git commit`
+ * nothing is staged yet, so what is about to be staged is read from disk.
+ * @param {GitCall} add
+ */
+function secretsAboutToBeStaged({ rest, directory }) {
+  const paths = rest.filter((arg) => !arg.startsWith('-'));
+  const scope = paths.length > 0 ? ['--', ...paths] : [];
+  const changed = queryGit(directory, ['diff', '-U0', ...scope]) ?? '';
+  const untracked = queryGit(directory, ['ls-files', '--others', '--exclude-standard', ...scope]) ?? '';
+  const inNewFiles = untracked.split('\n').filter(Boolean).flatMap((file) => secretsInNewFile(directory, file));
+  return [...secretsInDiff(changed), ...inNewFiles];
+}
+
+/**
+ * @param {GitCall} call
+ * @param {GitCall[]} earlierAdds `git add` calls before it on the same line
+ * @returns {Verdict | null}
+ */
+function checkCommit({ rest, directory }, earlierAdds) {
   const branch = currentBranch(directory);
   const hasHistory = queryGit(directory, ['rev-parse', '--verify', '--quiet', 'HEAD']) !== null;
   if (branch && hasHistory && protectedBranches().has(branch)) {
@@ -90,7 +121,7 @@ function checkCommit({ rest, directory }) {
   }
   const includesUnstaged = rest.includes('--all') || hasShortFlag(rest, 'a');
   const diff = queryGit(directory, includesUnstaged ? ['diff', 'HEAD', '-U0'] : ['diff', '--cached', '-U0']);
-  const secrets = secretsInDiff(diff ?? '');
+  const secrets = [...new Set([...secretsInDiff(diff ?? ''), ...earlierAdds.flatMap(secretsAboutToBeStaged)])];
   if (secrets.length > 0) {
     return deny(`Commit blocked: the diff adds what looks like a secret (${secrets.join('; ')}). Remove it and read it from the environment or a secret manager.`);
   }
@@ -142,10 +173,10 @@ function discardsLocalWork({ subcommand, rest }) {
   }
 }
 
-/** @param {GitCall} call @returns {Verdict | null} */
-function checkGit(call) {
+/** @param {GitCall} call @param {GitCall[]} earlier git calls before it on the same line @returns {Verdict | null} */
+function checkGit(call, earlier) {
   if (call.subcommand === 'commit') {
-    return checkCommit(call);
+    return checkCommit(call, earlier.filter(({ subcommand }) => subcommand === 'add' || subcommand === 'stage'));
   }
   if (call.subcommand === 'push') {
     return checkPush(call);
@@ -160,11 +191,11 @@ function main() {
   }
   const command = String(payload.tool_input?.command ?? '');
   const cwd = String(payload.cwd ?? process.cwd());
-  const verdicts = listCommands(command, cwd).map(({ words, cwd: directory }) => {
+  const calls = listCommands(command, cwd).flatMap(({ words, cwd: directory }) => {
     const args = invocationOf(words, GIT);
-    return args ? checkGit(parseGit(args, directory)) : null;
+    return args ? [parseGit(args, directory)] : [];
   });
-  emit(strictest(verdicts));
+  emit(strictest(calls.map((call, index) => checkGit(call, calls.slice(0, index)))));
 }
 
 main();

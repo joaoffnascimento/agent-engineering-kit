@@ -71,6 +71,22 @@ describe('guard-git: commit', () => {
     assert.ok(!result.reason.includes(FAKE_AWS_KEY));
   });
 
+  it('should see a secret that is added and committed on the same line', () => {
+    const repository = makeRepository({ branch: 'feat/x' });
+    writeFileSync(path.join(repository, 'config.ts'), `export const KEY = '${FAKE_AWS_KEY}';\n`);
+    writeFileSync(path.join(repository, 'clean.ts'), 'export const A = 1;\n');
+    assert.equal(guard('git add config.ts && git commit -m "feat: x"', repository).decision, 'deny');
+    assert.equal(guard('git add -A && git commit -m "feat: x"', repository).decision, 'deny');
+    assert.equal(guard('git add . ; git commit -m "feat: x"', repository).decision, 'deny');
+    assert.equal(guard('git add clean.ts && git commit -m "feat: x"', repository).decision, null);
+  });
+
+  it('should see a secret added to a tracked file on the same line', () => {
+    const repository = makeRepository({ branch: 'feat/x' });
+    writeFileSync(path.join(repository, 'seed.txt'), `seed\n${FAKE_AWS_KEY}\n`);
+    assert.equal(guard('git add seed.txt && git commit -m "feat: x"', repository).decision, 'deny');
+  });
+
   it('should honour a custom list of protected branches', () => {
     const env = { AEK_PROTECTED_BRANCHES: 'release' };
     assert.equal(guard('git commit -m x', makeRepository({ branch: 'release' }), env).decision, 'deny');
