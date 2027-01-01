@@ -162,7 +162,7 @@ function projectionNote(facts) {
     '',
     table(['Part', 'Tokens'], [
       ['Fixed cost of the skill system, paid once', projected.overhead.toLocaleString('en-US')],
-      [`Descriptions of the ${facts.skills.length} skills and ${facts.agentCount} agent`, projected.descriptions.toLocaleString('en-US')],
+      [`Descriptions of the ${facts.skills.length} skills and ${facts.agentCount} agents`, projected.descriptions.toLocaleString('en-US')],
       ['`rules/core.md` (estimate: a rule is not part of a plugin)', projected.rule.toLocaleString('en-US')],
       ['**Total**', projected.total.toLocaleString('en-US')],
     ]),
@@ -233,7 +233,7 @@ function renderReadmeBlock(facts) {
     table(['', 'Always in context (tokens)'], rows),
     '',
     `Counting everything, that is ${share}% of the original. The rest loads when a task calls for it: ` +
-    `${facts.skills.length} skills, ${facts.agentCount} subagent, ${facts.hooks.length} hook scripts, ${facts.ruleCount} rules and ${facts.evals.length} eval cases.`,
+    `${facts.skills.length} skills, ${facts.agentCount} subagents, ${facts.hooks.length} hook scripts, ${facts.ruleCount} rules and ${facts.evals.length} eval cases.`,
   ].join('\n');
 }
 

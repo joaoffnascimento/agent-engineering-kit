@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-25
+- Amended by: [ADR 0009](0009-independent-readers.md), which adds a second subagent
 
 ## Context
 

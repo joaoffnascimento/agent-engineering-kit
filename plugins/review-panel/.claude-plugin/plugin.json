@@ -1,0 +1,12 @@
+{
+  "name": "review-panel",
+  "displayName": "Review Panel",
+  "version": "0.1.0",
+  "description": "Review an artifact from several points of view at once: independent readers, each with a decision to make, then one verified list of what to fix.",
+  "author": {
+    "name": "João Felipe Fonseca Nascimento"
+  },
+  "repository": "https://github.com/joaoffnascimento/agent-engineering-kit",
+  "license": "MIT",
+  "keywords": ["review", "personas", "subagents", "feedback", "writing"]
+}

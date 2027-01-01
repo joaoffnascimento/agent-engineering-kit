@@ -28,6 +28,14 @@
       "description": "Audit a skill against a context budget and structural rules with a deterministic linter, then judge what a script cannot.",
       "category": "development",
       "tags": ["skills", "lint", "context-engineering"]
+    },
+    {
+      "name": "review-panel",
+      "displayName": "Review Panel",
+      "source": "./plugins/review-panel",
+      "description": "Review an artifact from several points of view at once: independent readers, each with a decision to make, then one verified list of what to fix.",
+      "category": "productivity",
+      "tags": ["review", "personas", "subagents", "feedback", "writing"]
     }
   ]
 }

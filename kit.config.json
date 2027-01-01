@@ -16,13 +16,14 @@
   "measured": {
     "command": "claude --plugin-dir plugins/<plugin> plugin details <plugin>",
     "claudeCodeVersion": "2.1.358",
-    "date": "2026-12-26",
-    "skillSystemOverheadTokens": 1430,
-    "overheadProbeTokens": [1547, 1664, 1781],
+    "date": "2027-01-01",
+    "skillSystemOverheadTokens": 1311,
+    "overheadProbeTokens": [1428, 1545, 1662],
     "descriptionTokens": {
       "engineering-flow": 488,
       "platform-ops": 617,
-      "skill-lab": 117
+      "skill-lab": 117,
+      "review-panel": 195
     }
   },
   "scrub": {

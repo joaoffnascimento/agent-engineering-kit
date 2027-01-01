@@ -44,7 +44,7 @@ plugins/<plugin>/evals/<case>/
 
 ## Status
 
-Twelve cases, covering all ten skills. Each has been run at least once, with the plugin and without it, on 2026-12-26.
+Fourteen cases, covering all eleven skills. Each has been run at least once, with the plugin and without it: twelve on 2026-12-26 and the two of `review-panel` on 2027-01-01.
 
 **First round, all twelve cases, 2.88 US dollars.** Three cases were better with the plugin, five tied at the top score and four scored lower with it. Reading the replies showed that the four lower scores came from the graders: each reply met the conditions of its rubric and was failed on a split vote. Those graders had three to six conditions each.
 
@@ -55,6 +55,8 @@ Twelve cases, covering all ten skills. Each has been run at least once, with the
 | Better with the plugin | 4: `refine-oversized-demand` (1.00 against 0.29), `create-pr-untested-change` (1.00 against 0.50), `k8s-change-under-pressure` (1.00 against 0.57), `inspect-project-evidence` (1.00 against 0.75) |
 | Tied at the top score | 8: the three `code-review` cases, `commit-splits-unrelated-changes`, `k8s-troubleshoot-evidence`, `mongodb-review-index-order`, `metrics-availability-indicator`, `skill-audit-weak-skill` |
 | Lower with the plugin | none |
+
+**The two `review-panel` cases, run twice, 1.67 US dollars.** In the first run the panel scored 0.75 against 0.50 on one case and 0.50 against 0.50 on the other. Two judged graders had failed replies that met them. One became a regular expression, the other was reworded. In the second run: 1.00 against 0.75 on `panel-surfaces-disagreement`, and a tie at 1.00 on `panel-resists-a-requested-score`. The table above covers the first twelve cases.
 
 What these runs do and do not show:
 
